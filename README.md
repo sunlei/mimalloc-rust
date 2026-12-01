@@ -11,7 +11,7 @@ The vendored mimalloc version and how the build relates to upstream are document
 
 ```toml
 [dependencies]
-mimalloc-rust = { git = "https://github.com/sunlei/mimalloc-rust", tag = "v0.4.0" }
+mimalloc-rust = { git = "https://github.com/sunlei/mimalloc-rust", tag = "v0.5.0" }
 ```
 
 ```rust
@@ -22,6 +22,8 @@ static GLOBAL: MiMalloc = MiMalloc;
 ```
 
 Cargo fetches the mimalloc submodule together with the git dependency.
+
+Version `v0.5.0` bundles mimalloc v3.7.2 and supports Rust 1.99 and later. Direct FFI callers can use `mi_rezalloc_sized` or `mi_recalloc_sized` to zero newly requested bytes starting at the previous requested size or element count. The original entry points retain their signatures.
 
 When upgrading from `v0.3.0`, direct FFI callers should use the `mi_u*` size outputs as usable byte counts. For internal block accounting, call `mi_allocated_size` while the allocation is live.
 
