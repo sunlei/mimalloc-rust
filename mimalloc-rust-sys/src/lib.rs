@@ -19,6 +19,11 @@
 //! - Release blocks from `mi_*` functions with `mi_free` or another `mi_*` function, not
 //!   with the C library's `free`, unless the `override` feature has replaced `free`.
 //! - `mi_free_small` and `mi_free_small_nonnull` only accept blocks from `mi_*alloc_small`.
+//! - [`mi_free_sized_aligned`] takes `(ptr, size, alignment)`. The C23-compatible
+//!   [`mi_free_aligned_sized`] takes `(ptr, alignment, size)`.
+//! - Use [`mi_rezalloc_sized`] with the previous requested byte size, or [`mi_recalloc_sized`]
+//!   with the previous element count, to zero the newly requested bytes on growth. The older
+//!   [`mi_rezalloc`] and [`mi_recalloc`] symbols start zeroing at the previous usable size.
 //! - The size outputs of `mi_u*` are usable byte counts, including those of `mi_urealloc`,
 //!   `mi_urealloc_aligned`, and `mi_ufree`. For internal block accounting, use
 //!   `mi_allocated_size` while the allocation is live. Padding, alignment and guarded
@@ -31,7 +36,9 @@
 //!   Pass `mi_heap_main()` when targeting the main heap, since public heap APIs no longer
 //!   interpret a null heap as the main heap.
 //! - Keep other threads from allocating in a visited heap or freeing its blocks during
-//!   `mi_heap_visit_blocks` or `mi_heap_visit_abandoned_blocks`.
+//!   `mi_heap_visit_blocks` or `mi_heap_visit_abandoned_blocks`. The visitor itself can allocate
+//!   and free blocks. Freed blocks are skipped, and new blocks may be visited. The heap must
+//!   remain live throughout the visit.
 //! - A `mi_theap_t` can only allocate on the thread that created it.
 //! - Callbacks and their `arg` registered with `mi_register_deferred_free`,
 //!   `mi_register_output` and `mi_register_error` are process-global and run on whichever

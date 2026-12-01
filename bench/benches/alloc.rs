@@ -11,7 +11,7 @@ use std::{mem, ptr, thread};
 
 use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
 use mimalloc_rust::MiMalloc;
-use mimalloc_rust_sys::{mi_free, mi_free_size_aligned, mi_malloc, mi_malloc_aligned};
+use mimalloc_rust_sys::{mi_free, mi_free_sized_aligned, mi_malloc, mi_malloc_aligned};
 
 const BATCH: usize = 64;
 // 48, 224 and 640 have size classes that are not powers of two, where the aligned entry
@@ -35,7 +35,8 @@ fn free(block: *mut u8, _layout: Layout) {
 // Without `debug` or `secure`, up to `MI_SMALL_SIZE_MAX` (1 KiB on 64-bit targets) this finds
 // the page by masking the pointer instead of loading it; otherwise it calls `mi_free`.
 fn free_sized(block: *mut u8, layout: Layout) {
-    unsafe { mi_free_size_aligned(block.cast(), layout.size(), layout.align()) }
+    // SAFETY: the benchmark passes a live block allocated with this layout.
+    unsafe { mi_free_sized_aligned(block.cast(), layout.size(), layout.align()) }
 }
 
 fn alloc_free_batch(
@@ -82,7 +83,7 @@ fn bench_alloc_free(c: &mut Criterion) {
         group.bench_function(BenchmarkId::new("mi_malloc", size), |b| {
             b.iter(|| alloc_free_batch(layout, malloc, free));
         });
-        group.bench_function(BenchmarkId::new("mi_free_size_aligned", size), |b| {
+        group.bench_function(BenchmarkId::new("mi_free_sized_aligned", size), |b| {
             b.iter(|| alloc_free_batch(layout, malloc, free_sized));
         });
         group.bench_function(BenchmarkId::new("mi_malloc_aligned", size), |b| {
@@ -158,7 +159,7 @@ fn bench_cross_thread_free(c: &mut Criterion) {
         group.bench_function(BenchmarkId::new("mi_free", size), |b| {
             cross_thread_batches(b, layout, free);
         });
-        group.bench_function(BenchmarkId::new("mi_free_size_aligned", size), |b| {
+        group.bench_function(BenchmarkId::new("mi_free_sized_aligned", size), |b| {
             cross_thread_batches(b, layout, free_sized);
         });
     }

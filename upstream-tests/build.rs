@@ -7,8 +7,8 @@ use std::env;
 use std::path::{Path, PathBuf};
 
 // The tests upstream's CMakeLists.txt registers for a static build on our targets, except
-// the target-dependent ones in `main`, `qsbr` (see below), and `test-rust`, which tests
-// upstream's own Rust crate.
+// the target-dependent ones in `main` and `qsbr` (see below). Upstream's Rust and Swift
+// package tests exercise separate bindings. Its fuzz harness requires MI_DEBUG_FUZZ.
 const TESTS: [&str; 10] = [
     "api",
     "api-fill",

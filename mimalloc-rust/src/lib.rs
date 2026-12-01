@@ -68,7 +68,7 @@ unsafe impl GlobalAlloc for MiMalloc {
         block.cast()
     }
 
-    // Not `mi_free_size_aligned`: in the bench crate it was no faster on Apple M1 Max, slower
+    // Not `mi_free_sized_aligned`: in the bench crate it was no faster on Apple M1 Max, slower
     // on Intel i5-13400 P-cores, mixed on its E-cores and faster only on Neoverse-V3
     // cross-thread, and in release builds a wrong `layout`, already undefined behavior, would
     // then corrupt the heap silently instead of being ignored.
@@ -82,7 +82,7 @@ unsafe impl GlobalAlloc for MiMalloc {
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
         if ffi::MI_DEBUG {
             // SAFETY: the caller guarantees `ptr` is a live block allocated with `layout`.
-            unsafe { ffi::mi_free_size_aligned(ptr.cast(), layout.size(), layout.align()) }
+            unsafe { ffi::mi_free_sized_aligned(ptr.cast(), layout.size(), layout.align()) }
         } else {
             // SAFETY: the caller guarantees `ptr` is a live block from this allocator;
             // `mi_free` needs no size or alignment.
