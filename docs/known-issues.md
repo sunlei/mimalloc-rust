@@ -30,7 +30,7 @@ A build script can only add link arguments for its own package, so there is no w
 
 ## Before mimalloc v3.6.0, the aligned functions took a slow path for sizes whose size class is not a power of two
 
-**Status:** the over-allocation was fixed in mimalloc v3.6.0. `MiMalloc` still calls `mi_malloc` where it can. On Graviton5 with Clang 19.1.7 and v3.7.1, `mi_malloc_aligned(size, 8)` was 2.1% to 5.4% slower at 64 bytes across six layouts, with a 3.9% median overhead. At 256 bytes and 1 KiB, the median overhead fell below 2%. See the [v3.7.1 measurements](benchmarks/20261125-mimalloc-v3.7.1.md), the [v3.7.0 measurements](benchmarks/20261121-mimalloc-v3.7.0.md), and the earlier measurements below.
+**Status:** the over-allocation was fixed in mimalloc v3.6.0. `MiMalloc` still calls `mi_malloc` where it can. With v3.7.2, the aligned entry point took 2.9% to 9.9% longer at 1 KiB on a Core i5-13400 P-core and 2.0% to 2.9% longer at 640 bytes on Neoverse-V3 across six layouts. See the [v3.7.2 measurements](benchmarks/20261201-mimalloc-v3.7.2.md). On Graviton5 with Clang 19.1.7 and v3.7.1, `mi_malloc_aligned(size, 8)` was 2.1% to 5.4% slower at 64 bytes across six layouts, with a 3.9% median overhead. At 256 bytes and 1 KiB, the median overhead fell below 2%. See the [v3.7.1 measurements](benchmarks/20261125-mimalloc-v3.7.1.md), the [v3.7.0 measurements](benchmarks/20261121-mimalloc-v3.7.0.md), and the earlier measurements below.
 
 **Targets:** all, through the `mi_*_aligned` functions of mimalloc before v3.6.0. `MiMalloc::alloc`, `alloc_zeroed` and `realloc` used them for every alignment before this crate added its `mi_malloc` path, and still use them with the `debug` feature.
 
