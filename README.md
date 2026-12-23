@@ -52,7 +52,7 @@ No feature is needed for a typical program: the default build mirrors upstream's
 
 ## Runtime options
 
-mimalloc reads its options from `MIMALLOC_*` environment variables, listed in upstream's [Environment Options](https://github.com/microsoft/mimalloc/blob/v3.7.2/readme.md#environment-options), or takes them from `mi_option_set`, which needs a direct dependency on `mimalloc-rust-sys`. The `secure` build accepts `MIMALLOC_SHOW_STATS`, `MIMALLOC_VERBOSE`, `MIMALLOC_SHOW_ERRORS` and `MIMALLOC_ALLOW_THP` from the environment. Elevated processes ignore all `MIMALLOC_*` options. `mi_option_set` synchronizes with readers. Set initialization-time options before the relevant process or thread heap is initialized, since changing them later does not reconfigure existing state. For example, set `MIMALLOC_GUARDED_SAMPLE_RATE` before starting a `debug` build without `secure`.
+mimalloc reads its options from `MIMALLOC_*` environment variables, listed in upstream's [Environment Options](https://github.com/microsoft/mimalloc/blob/v3.7.3/readme.md#environment-options), or takes them from `mi_option_set`, which needs a direct dependency on `mimalloc-rust-sys`. The `secure` build accepts `MIMALLOC_SHOW_STATS`, `MIMALLOC_VERBOSE`, `MIMALLOC_SHOW_ERRORS` and `MIMALLOC_ALLOW_THP` from the environment. Elevated processes ignore all `MIMALLOC_*` options. `mi_option_set` synchronizes with readers. Set initialization-time options before the relevant process or thread heap is initialized, since changing them later does not reconfigure existing state. For example, set `MIMALLOC_GUARDED_SAMPLE_RATE` before starting a `debug` build without `secure`.
 
 ## Overriding malloc
 

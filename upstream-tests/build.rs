@@ -7,15 +7,16 @@ use std::env;
 use std::path::{Path, PathBuf};
 
 // The tests upstream's CMakeLists.txt registers for a static build on our targets, except
-// the target-dependent ones in `main` and `qsbr` (see below). Upstream's Rust and Swift
+// the target-dependent ones and those embedding the allocator (see below). Upstream's Rust and Swift
 // package tests exercise separate bindings. Its fuzz harness requires MI_DEBUG_FUZZ.
-const TESTS: [&str; 10] = [
+const TESTS: [&str; 11] = [
     "api",
     "api-fill",
     "arena",
     "bitmap",
     "fork",
     "profile",
+    "remap",
     "secure",
     "stress",
     "stress-heaps",
@@ -49,12 +50,13 @@ fn main() {
             .compile(&format!("upstream_test_{}", test.replace('-', "_")));
     }
 
-    // `test-qsbr.c` includes the allocator's sources itself, so its archive defines every
-    // `mi_*` symbol. Only its own test links it (`#[link]` in tests/qsbr.rs): on the other
-    // tests' link lines it would come before the library and capture their `mi_*` calls.
-    build("qsbr", &test_dir, &include_dir, &defines)
-        .cargo_metadata(false)
-        .compile("upstream_test_qsbr");
+    // These tests include the allocator's sources. Link each archive only from its own
+    // test via `#[link]` so it cannot capture other tests' calls to `mi_*`.
+    for test in ["qsbr", "free-batch"] {
+        build(test, &test_dir, &include_dir, &defines)
+            .cargo_metadata(false)
+            .compile(&format!("upstream_test_{}", test.replace('-', "_")));
+    }
     println!(
         "cargo:rustc-link-search=native={}",
         env::var("OUT_DIR").expect("set by Cargo")

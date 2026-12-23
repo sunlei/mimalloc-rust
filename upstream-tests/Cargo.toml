@@ -34,6 +34,10 @@ name = "fork"
 harness = false
 
 [[test]]
+name = "free_batch"
+harness = false
+
+[[test]]
 name = "pprof"
 harness = false
 
@@ -43,6 +47,10 @@ harness = false
 
 [[test]]
 name = "qsbr"
+harness = false
+
+[[test]]
+name = "remap"
 harness = false
 
 [[test]]

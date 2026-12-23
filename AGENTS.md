@@ -11,7 +11,7 @@ Guidance for coding agents working in this repository. The [README](README.md) c
 | `bench/` | Criterion benchmark of the allocation entry points |
 | `dlopen-plugin/` | Test-only crate: a `cdylib` using `MiMalloc` with `local_dynamic_tls`, which its test loads with `dlopen` after filling glibc's static TLS surplus |
 | `downstream-c/` | Test-only crate: a C shared library built against `DEP_MIMALLOC_INCLUDE_DIR`, checking `override` across the library boundary |
-| `upstream-tests/` | Test-only crate: compiles the upstream C tests that `CMakeLists.txt` registers (the list is in its `build.rs`) with `DEP_MIMALLOC_DEFINES` and runs each as a `harness = false` test; `qsbr` compiles its own copy of the allocator and links only that |
+| `upstream-tests/` | Test-only crate: compiles the upstream C tests that `CMakeLists.txt` registers (the list is in its `build.rs`) with `DEP_MIMALLOC_DEFINES` and runs each as a `harness = false` test; `qsbr` and `free_batch` each compile and link their own copy of the allocator |
 | `xtask/` | `bindgen`, `bindgen --check` and `check-symbols` |
 
 `default-members` holds only the two library crates. Keep it that way: `bench` would make every `cargo test` build criterion, `xtask` needs libclang, `downstream-c` and `dlopen-plugin` enable `override` and `local_dynamic_tls`, which Cargo would unify into the other members' tests, and `upstream-tests` adds a multi-second stress run.

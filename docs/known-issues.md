@@ -78,6 +78,18 @@ A build script can only add link arguments for its own package, so there is no w
 
 **If you hit it:** the default threshold is 4 MiB starting in v3.6.1. In the v3.6.1 measurements, most of the remaining difference was unrelated to the threshold. Measure your workload against v3.5.3 if the difference matters.
 
+## GCC warns about an atomic load in `mi_theap_profiled_init`
+
+**Status:** observed with mimalloc v3.7.3. Whether the diagnostic is a false positive is unknown.
+
+**Targets:** x86_64 Linux with glibc (GCC 14.2.0) and musl (GCC 15.2.0), compiling the `debug` feature in the release profile.
+
+**Symptom:** GCC emits `-Wstringop-overflow` for `__atomic_load_8` in `mi_theap_profiled_init` while compiling the allocator and the tests that embed it.
+
+**Cause:** GCC inlines `mi_theap_tld` through `mi_profiler_on_alloc` and diagnoses a possible access at address zero. The expression it flags is the atomic load of `theap->tld` in `include/mimalloc/heap/theap.h`. The warning about `_mi_theap_malloc_guarded` below involves a different operation.
+
+**If you hit it:** include the compiler version, build flags and inlining trace when reporting it. To reproduce the build, run `cargo test --locked --release -p upstream-tests --features mimalloc-rust-sys/debug --no-run`.
+
 ## GCC warns about a write to address zero in `_mi_theap_malloc_guarded`
 
 **Status:** a false positive in upstream code; nothing to change.
